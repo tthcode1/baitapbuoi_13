@@ -1,0 +1,236 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Pinterest Capstone API",
+    "version": "1.0.0",
+    "description": "Express + Prisma ORM Backend API cho dự án Pinterest Capstone"
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Đăng ký tài khoản mới",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "matKhau", "hoTen"],
+                "properties": {
+                  "email": { "type": "string", "example": "user@pinterest.vn" },
+                  "matKhau": { "type": "string", "example": "123456" },
+                  "hoTen": { "type": "string", "example": "Nguyễn Văn A" },
+                  "tuoi": { "type": "integer", "example": 22 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Đăng ký thành công" } }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Đăng nhập lấy JWT accessToken",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "matKhau"],
+                "properties": {
+                  "email": { "type": "string", "example": "hung@pinterest.vn" },
+                  "matKhau": { "type": "string", "example": "123456" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Đăng nhập thành công" } }
+      }
+    },
+    "/api/images": {
+      "get": {
+        "tags": ["Trang chủ & Ảnh"],
+        "summary": "GET danh sách ảnh về",
+        "responses": { "200": { "description": "Danh sách hình ảnh" } }
+      },
+      "post": {
+        "tags": ["Trang chủ & Ảnh"],
+        "summary": "Upload / tạo ảnh mới (Mở rộng)",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tenHinh": { "type": "string" },
+                  "moTa": { "type": "string" },
+                  "duongDan": { "type": "string" },
+                  "file": { "type": "string", "format": "binary" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Thêm ảnh thành công" } }
+      }
+    },
+    "/api/images/search": {
+      "get": {
+        "tags": ["Trang chủ & Ảnh"],
+        "summary": "GET tìm kiếm danh sách ảnh theo tên",
+        "parameters": [
+          { "name": "tenHinh", "in": "query", "schema": { "type": "string" }, "description": "Từ khóa tên ảnh" }
+        ],
+        "responses": { "200": { "description": "Kết quả tìm kiếm" } }
+      }
+    },
+    "/api/images/{hinhId}": {
+      "get": {
+        "tags": ["Trang chi tiết"],
+        "summary": "GET thông tin ảnh và người tạo ảnh bằng id ảnh",
+        "parameters": [
+          { "name": "hinhId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Chi tiết ảnh" } }
+      },
+      "delete": {
+        "tags": ["Trang quản lý ảnh"],
+        "summary": "DELETE xóa ảnh đã tạo theo id ảnh",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "hinhId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Xóa ảnh thành công" } }
+      }
+    },
+    "/api/images/{hinhId}/saved": {
+      "get": {
+        "tags": ["Trang chi tiết"],
+        "summary": "GET kiểm tra ảnh đã lưu hay chưa theo id ảnh",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "hinhId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Trạng thái đã lưu (daLuu)" } }
+      }
+    },
+    "/api/images/{hinhId}/save": {
+      "post": {
+        "tags": ["Trang chi tiết"],
+        "summary": "Lưu / Bỏ lưu ảnh (Mở rộng)",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "hinhId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Toggle lưu ảnh thành công" } }
+      }
+    },
+    "/api/comments/{hinhId}": {
+      "get": {
+        "tags": ["Trang chi tiết"],
+        "summary": "GET thông tin bình luận theo id ảnh",
+        "parameters": [
+          { "name": "hinhId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Danh sách bình luận" } }
+      }
+    },
+    "/api/comments": {
+      "post": {
+        "tags": ["Trang chi tiết"],
+        "summary": "POST lưu thông tin bình luận của người dùng với hình ảnh",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["hinhId", "noiDung"],
+                "properties": {
+                  "hinhId": { "type": "integer", "example": 1 },
+                  "noiDung": { "type": "string", "example": "Ảnh đẹp quá!" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Bình luận thành công" } }
+      }
+    },
+    "/api/users/me": {
+      "get": {
+        "tags": ["Trang quản lý ảnh"],
+        "summary": "GET thông tin user đang đăng nhập",
+        "security": [{ "BearerAuth": [] }],
+        "responses": { "200": { "description": "Thông tin user" } }
+      },
+      "put": {
+        "tags": ["Trang quản lý ảnh"],
+        "summary": "Cập nhật thông tin cá nhân (Mở rộng)",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hoTen": { "type": "string" },
+                  "tuoi": { "type": "integer" },
+                  "anhDaiDien": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Cập nhật thành công" } }
+      }
+    },
+    "/api/users/{nguoiDungId}": {
+      "get": {
+        "tags": ["Trang quản lý ảnh"],
+        "summary": "GET thông tin user theo id",
+        "parameters": [
+          { "name": "nguoiDungId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Thông tin user" } }
+      }
+    },
+    "/api/users/{nguoiDungId}/saved-images": {
+      "get": {
+        "tags": ["Trang quản lý ảnh"],
+        "summary": "GET danh sách ảnh đã lưu theo user id",
+        "parameters": [
+          { "name": "nguoiDungId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Danh sách ảnh đã lưu" } }
+      }
+    },
+    "/api/users/{nguoiDungId}/created-images": {
+      "get": {
+        "tags": ["Trang quản lý ảnh"],
+        "summary": "GET danh sách ảnh đã tạo theo user id",
+        "parameters": [
+          { "name": "nguoiDungId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Danh sách ảnh đã tạo" } }
+      }
+    }
+  }
+}

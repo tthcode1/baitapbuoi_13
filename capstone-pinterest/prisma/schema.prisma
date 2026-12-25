@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model NguoiDung {
+  nguoiDungId Int        @id @default(autoincrement()) @map("nguoi_dung_id")
+  email       String     @unique
+  matKhau     String     @map("mat_khau")
+  hoTen       String     @map("ho_ten")
+  tuoi        Int        @default(18)
+  anhDaiDien  String     @default("") @map("anh_dai_dien")
+  hinhAnh     HinhAnh[]
+  binhLuan    BinhLuan[]
+  luuAnh      LuuAnh[]
+
+  @@map("nguoi_dung")
+}
+
+model HinhAnh {
+  hinhId      Int        @id @default(autoincrement()) @map("hinh_id")
+  tenHinh     String     @map("ten_hinh")
+  duongDan    String     @map("duong_dan")
+  moTa        String     @default("") @map("mo_ta")
+  nguoiDungId Int        @map("nguoi_dung_id")
+  nguoiDung   NguoiDung  @relation(fields: [nguoiDungId], references: [nguoiDungId], onDelete: Cascade)
+  binhLuan    BinhLuan[]
+  luuAnh      LuuAnh[]
+
+  @@map("hinh_anh")
+}
+
+model BinhLuan {
+  binhLuanId   Int       @id @default(autoincrement()) @map("binh_luan_id")
+  nguoiDungId  Int       @map("nguoi_dung_id")
+  hinhId       Int       @map("hinh_id")
+  ngayBinhLuan DateTime  @default(now()) @map("ngay_binh_luan")
+  noiDung      String    @map("noi_dung")
+  nguoiDung    NguoiDung @relation(fields: [nguoiDungId], references: [nguoiDungId], onDelete: Cascade)
+  hinhAnh      HinhAnh   @relation(fields: [hinhId], references: [hinhId], onDelete: Cascade)
+
+  @@map("binh_luan")
+}
+
+model LuuAnh {
+  nguoiDungId Int       @map("nguoi_dung_id")
+  hinhId      Int       @map("hinh_id")
+  ngayLuu     DateTime  @default(now()) @map("ngay_luu")
+  nguoiDung   NguoiDung @relation(fields: [nguoiDungId], references: [nguoiDungId], onDelete: Cascade)
+  hinhAnh     HinhAnh   @relation(fields: [hinhId], references: [hinhId], onDelete: Cascade)
+
+  @@id([nguoiDungId, hinhId])
+  @@map("luu_anh")
+}

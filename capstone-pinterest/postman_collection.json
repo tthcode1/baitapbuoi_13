@@ -1,0 +1,143 @@
+{
+  "info": {
+    "name": "Pinterest Capstone API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081" },
+    { "key": "accessToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register (POST)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@pinterest.vn\",\n  \"matKhau\": \"123456\",\n  \"hoTen\": \"Người Dùng Mới\",\n  \"tuoi\": 22\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login (POST)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hung@pinterest.vn\",\n  \"matKhau\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trang chủ & Ảnh",
+      "item": [
+        {
+          "name": "Danh sách ảnh (GET)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/images" }
+        },
+        {
+          "name": "Tìm kiếm ảnh theo tên (GET)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/images/search?tenHinh=Kyoto" }
+        },
+        {
+          "name": "Thêm ảnh mới (POST)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "tenHinh", "value": "Ảnh Demo", "type": "text" },
+                { "key": "moTa", "value": "Mô tả ảnh", "type": "text" },
+                { "key": "duongDan", "value": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/images"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trang chi tiết",
+      "item": [
+        {
+          "name": "Chi tiết ảnh & người tạo (GET)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/images/1" }
+        },
+        {
+          "name": "Bình luận theo id ảnh (GET)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/comments/1" }
+        },
+        {
+          "name": "Kiểm tra ảnh đã lưu chưa (GET)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/images/1/saved"
+          }
+        },
+        {
+          "name": "Lưu / Bỏ lưu ảnh (POST)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/images/1/save"
+          }
+        },
+        {
+          "name": "Thêm bình luận (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hinhId\": 1,\n  \"noiDung\": \"Ảnh đẹp quá!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/comments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trang quản lý ảnh",
+      "item": [
+        {
+          "name": "Thông tin user hiện tại (GET)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/users/me"
+          }
+        },
+        {
+          "name": "Danh sách ảnh đã lưu theo user id (GET)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/users/1/saved-images" }
+        },
+        {
+          "name": "Danh sách ảnh đã tạo theo user id (GET)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/users/1/created-images" }
+        },
+        {
+          "name": "Xóa ảnh đã tạo (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/images/1"
+          }
+        }
+      ]
+    }
+  ]
+}
